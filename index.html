@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<title>Montim English</title>
+<style>
+body {
+  font-family: Arial;
+  background: #eef2ff;
+  text-align: center;
+  padding: 20px;
+}
+.box {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  max-width: 500px;
+  margin: auto;
+}
+button {
+  padding: 10px 20px;
+  margin: 5px;
+  border-radius: 8px;
+  border: none;
+  background: #4a6cff;
+  color: white;
+  font-size: 16px;
+}
+.word { font-size: 28px; }
+.translate { font-size: 20px; color: gray; }
+#score { font-size: 18px; margin: 10px; }
+</style>
+</head>
+<body>
+
+<h1>📘 Montim English</h1>
+
+<p>Lesson: <span id="lessonNum">1</span></p>
+<p id="score">Score: 0</p>
+
+<button onclick="prevLesson()">⬅ Lesson</button>
+<button onclick="nextLesson()">Lesson ➡</button>
+
+<div class="box" id="learnBox">
+  <div class="word" id="word"></div>
+  <div class="translate" id="translate"></div>
+  <button onclick="speak()">🔊 Listen</button>
+  <button onclick="nextWord()">Next word</button>
+</div>
+
+<div class="box">
+  <h3>📝 Test</h3>
+  <p id="question"></p>
+  <button onclick="checkAnswer(0)" id="a0"></button>
+  <button onclick="checkAnswer(1)" id="a1"></button>
+  <button onclick="checkAnswer(2)" id="a2"></button>
+</div>
+
+<script>
+// База слів (можна розширювати до тисяч)
+const words = [
+["Apple","Яблуко"],["Dog","Собака"],["Cat","Кіт"],["Book","Книга"],
+["Car","Машина"],["Sun","Сонце"],["Water","Вода"],["House","Будинок"],
+["Friend","Друг"],["School","Школа"],["Run","Бігти"],["Eat","Їсти"],
+["Drink","Пити"],["Happy","Щасливий"],["Big","Великий"],["Small","Малий"],
+["Fast","Швидкий"],["Slow","Повільний"],["Good","Добрий"],["Bad","Поганий"],
+["Hot","Гарячий"],["Cold","Холодний"],["Day","День"],["Night","Ніч"]
+];
+
+const wordsPerLesson = 3; // скільки слів у уроці
+let lesson = 1;
+let index = 0;
+let score = 0;
+
+function getLessonWords() {
+  let start = (lesson - 1) * wordsPerLesson;
+  return words.slice(start, start + wordsPerLesson);
+}
+
+function showWord() {
+  const lw = getLessonWords();
+  if (lw.length === 0) {
+    document.getElementById("word").innerText = "Слова закінчились";
+    document.getElementById("translate").innerText = "";
+    return;
+  }
+  document.getElementById("word").innerText = lw[index][0];
+  document.getElementById("translate").innerText = lw[index][1];
+  document.getElementById("lessonNum").innerText = lesson;
+  generateTest();
+}
+
+function nextWord() {
+  const lw = getLessonWords();
+  index++;
+  if (index >= lw.length) index = 0;
+  showWord();
+}
+
+function nextLesson() {
+  lesson++;
+  index = 0;
+  showWord();
+}
+
+function prevLesson() {
+  if (lesson > 1) lesson--;
+  index = 0;
+  showWord();
+}
+
+function speak() {
+  let u = new SpeechSynthesisUtterance(document.getElementById("word").innerText);
+  u.lang = "en-US";
+  speechSynthesis.speak(u);
+}
+
+// TEST
+let correctAnswer = 0;
+
+function generateTest() {
+  const lw = getLessonWords();
+  if (lw.length === 0) return;
+
+  let w = lw[index];
+  document.getElementById("question").innerText = "Translate: " + w[0];
+
+  let answers = [w[1]];
+  while (answers.length < 3) {
+    let r = words[Math.floor(Math.random()*words.length)][1];
+    if (!answers.includes(r)) answers.push(r);
+  }
+
+  answers.sort(()=>Math.random()-0.5);
+
+  correctAnswer = answers.indexOf(w[1]);
+
+  for (let i=0;i<3;i++){
+    document.getElementById("a"+i).innerText = answers[i];
+  }
+}
+
+function checkAnswer(n){
+  if (n === correctAnswer){
+    score++;
+    alert("Correct!");
+  } else {
+    alert("Wrong!");
+  }
+  document.getElementById("score").innerText = "Score: " + score;
+  nextWord();
+}
+
+showWord();
+</script>
+
+</body>
+</html>
